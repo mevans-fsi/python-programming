@@ -86,20 +86,11 @@ jobs:
         echo "### Pipeline Complete 🚀" >> $GITHUB_STEP_SUMMARY
         echo "Check the **Artifacts** tab for the deep-dive HTML coverage report." >> $GITHUB_STEP_SUMMARY
 
-    - name: ☂️ Upload Coverage to Codecov
+    - name: ☂️ Upload Coverage and Test Results to Codecov
       if: always()
       uses: codecov/codecov-action@v5
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
-        files: ./coverage.xml
-        report_type: coverage
-        fail_ci_if_error: true
-
-    - name: 🧪 Upload Test Results to Codecov
-      if: always()
-      uses: codecov/codecov-action@v5
-      with:
-        token: ${{ secrets.CODECOV_TOKEN }}
-        files: ./junit.xml
-        report_type: test_results
+        files: ./coverage.xml,./junit.xml
+        # v5 handles both automatically when provided in a list
         fail_ci_if_error: true
