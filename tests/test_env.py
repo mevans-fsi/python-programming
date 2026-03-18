@@ -3,13 +3,19 @@ import os
 
 import pytest
 
-from utils.file_ops import get_env_variable, get_git_root
+from utils.file_ops import create_directories, get_env_variable, get_git_root
 from utils.logger_setup import setup_universal_logging
 
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_logging():
     setup_universal_logging(default_level=logging.DEBUG)
+
+
+def test_create_directories():
+    create_directories()
+    assert os.path.isdir("input")
+    assert os.path.isdir("output")
 
 
 def test_get_env_variable_existing():

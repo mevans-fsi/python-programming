@@ -28,17 +28,6 @@ logger = logging.getLogger(__name__)
 _ENV_LOADED = False
 
 
-def create_directory(directory: str) -> None:
-    """
-    Creates a directory if it doesn't exist.
-
-    Args:
-        directory (str): The path to the directory to be created.
-    """
-    if not os.path.exists(directory):
-        os.makedirs(directory)
-
-
 def create_directories(directories: List[str] = None) -> None:
     """
     Creates multiple directories if they don't exist. Creates input and output
@@ -51,7 +40,8 @@ def create_directories(directories: List[str] = None) -> None:
         directories = ["input", "output"]
 
     for directory in directories:
-        create_directory(directory)
+        directory = Path(directory)
+        directory.mkdir(parents=True, exist_ok=True)
 
 
 class MissingEnvironmentVariable(RuntimeError):
