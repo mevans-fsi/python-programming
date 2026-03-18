@@ -11,14 +11,7 @@ requires-python = ">=3.12"
 dependencies = ["python-dotenv", "GitPython", "colorlog"]
 
 [project.optional-dependencies]
-dev = [
-    "bandit[toml]",
-    "pip-audit",
-    "pre-commit",
-    "pytest",
-    "pytest-cov",
-    "ruff",
-]
+dev = ["bandit[toml]", "pip-audit", "pytest", "pytest-cov", "ruff"]
 
 [project.urls]
 Repository = "https://github.com/mevans-fsi/general-python-programming"

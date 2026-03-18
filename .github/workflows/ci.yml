@@ -58,8 +58,11 @@ jobs:
         TEST_CREDENTIAL: ${{ secrets.TEST_CREDENTIAL }}
         PYTHONPATH: .
       run: |
-        # Generates junit.xml for GitHub/Codecov and coverage.xml for the badge
-        pytest --junitxml=junit.xml --cov=utils --cov-report=xml:coverage.xml --cov-report=term-missing --cov-report=html:htmlcov
+        # We use --cov-report=xml (without the filename) then move it to be safe
+        pytest --junitxml=junit.xml \
+               --cov=. \
+               --cov-report=xml \
+               --cov-report=term-missing
 
     - name: 📊 Upload All Reports as Artifacts
       if: always()
@@ -86,11 +89,13 @@ jobs:
         echo "### Pipeline Complete 🚀" >> $GITHUB_STEP_SUMMARY
         echo "Check the **Artifacts** tab for the deep-dive HTML coverage report." >> $GITHUB_STEP_SUMMARY
 
-    - name: ☂️ Upload Coverage and Test Results to Codecov
+    - name: ☂️ Upload Coverage to Codecov
       if: always()
       uses: codecov/codecov-action@v5
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         files: ./coverage.xml,./junit.xml
-        # v5 handles both automatically when provided in a list
+        flags: unittests
+        name: codecov-umbrella
         fail_ci_if_error: true
+        verbose: true # This will show us EXACTLY why it might be failing in the logs

@@ -1,0 +1,9 @@
+fixes:
+  - "/home/runner/work/general-python-programming/general-python-programming/::"
+
+coverage:
+  status:
+    project:
+      default:
+        target: auto
+        threshold: 1%
