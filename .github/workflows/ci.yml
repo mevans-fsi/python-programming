@@ -59,7 +59,7 @@ jobs:
         TEST_CREDENTIAL: ${{ secrets.TEST_CREDENTIAL }}
         PYTHONPATH: .
       run: |
-        pytest --junitxml=pytest-results.xml --cov=. --cov-report=term-missing --cov-report=xml:coverage.xml
+        pytest --cov --junitxml=junit.xml -o junit_family=legacy
     - name: 📊 Upload All Reports & Coverage
       if: always()
       uses: actions/upload-artifact@v4
@@ -88,8 +88,8 @@ jobs:
         echo "Check the **Artifacts** for the full HTML coverage report." >> $GITHUB_STEP_SUMMARY
 
     - name: ☂️ Upload Coverage to Codecov
-      uses: codecov/codecov-action@v4
+      if: ${{ !cancelled() }}
+      uses: codecov/test-results-action@v1
       with:
-        file: ./coverage.xml
-        token: ${{ secrets.CODECOV_TOKEN }} # Get this from codecov.io
+        token: ${{ secrets.CODECOV_TOKEN }}
         fail_ci_if_error: true
