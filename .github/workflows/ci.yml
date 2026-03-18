@@ -84,3 +84,10 @@ jobs:
       run: |
         echo "### Pipeline Complete" >> $GITHUB_STEP_SUMMARY
         echo "Check the **Artifacts** for the full HTML coverage report." >> $GITHUB_STEP_SUMMARY
+
+    - name: ☂️ Upload Coverage to Codecov
+      uses: codecov/codecov-action@v4
+      with:
+        file: ./coverage.xml
+        token: ${{ secrets.CODECOV_TOKEN }} # Get this from codecov.io
+        fail_ci_if_error: true
