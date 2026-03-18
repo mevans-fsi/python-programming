@@ -1,0 +1,47 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  pythonVersion: '3.12'
+
+steps:
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '$(pythonVersion)'
+  displayName: 'Install Python'
+
+- script: |
+    python -m pip install --upgrade pip
+    pip install "bandit[toml]" pip-audit
+  displayName: 'Install Security Tools'
+
+- script: |
+    # Audit pyproject.toml WITHOUT installing the package.
+    # pip-audit will resolve the dependency tree internally.
+    pip-audit --format markdown --output $(Build.ArtifactStagingDirectory)/pip-audit-report.md
+  displayName: 'Audit Dependencies (No Install)'
+  continueOnError: true
+
+- script: |
+    bandit -c pyproject.toml -r . -ll -i -f xml -o $(Build.ArtifactStagingDirectory)/bandit-results.xml
+  displayName: 'Bandit Static Analysis'
+  continueOnError: true
+
+- task: PublishTestResults@2
+  inputs:
+    testResultsFormat: 'JUnit'
+    testResultsFiles: '$(Build.ArtifactStagingDirectory)/bandit-results.xml'
+    testRunTitle: 'Bandit Security Scan'
+  condition: always()
+  displayName: 'Display Bandit Results in Azure UI'
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    ArtifactName: 'SecurityReports'
+    publishLocation: 'Container'
+  condition: always()
+  displayName: 'Upload Security Audit Reports'

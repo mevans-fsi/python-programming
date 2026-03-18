@@ -1,0 +1,57 @@
+trigger: none
+
+schedules:
+- cron: "0 15 * * 1-5"
+  displayName: "Weekday 7 AM PST Test Email"
+  branches:
+    include:
+    - main
+  always: true
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+- group: Azure-Key-Vault-Credentials-Variable-Group
+
+steps:
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '3.12'
+    addToPath: true
+
+- script: |
+    python -m pip install --upgrade pip
+    pip install .
+  displayName: 'Install Dependencies'
+
+# 1. Run the Python script through the logging script
+- bash: |
+    bash utils/run_py_with_logging.sh \
+      "$(Pipeline.Workspace)/logs" \
+      "scripts/testing_emails.py" \
+      "$(Build.DefinitionName)" \
+      "$(Build.BuildId)"
+  displayName: "Run Test and Capture Logs"
+  env:
+    ROBOT-EMAIL-ADDRESS: $(ROBOT-EMAIL-ADDRESS)
+    ROBOT-EMAIL-PASSWORD: $(ROBOT-EMAIL-PASSWORD)
+    ROBOT-SMTP-HOST: $(ROBOT-SMTP-HOST)
+    ROBOT-SMTP-PORT: $(ROBOT-SMTP-PORT)
+
+# 2. Fail the build if the status file exists
+- bash: |
+    if [ -f $(Pipeline.Workspace)/logs/status.txt ]; then
+      echo "##vso[task.logissue type=error]Python script failed. Check logs."
+      exit 1
+    fi
+  displayName: 'Check Script Status'
+
+# 3. Always publish logs
+- task: PublishPipelineArtifact@1
+  displayName: 'Publish logs artifact'
+  condition: always()
+  inputs:
+    targetPath: '$(Pipeline.Workspace)/logs'
+    artifactName: 'error-logs-$(Build.BuildNumber)'
+    publishLocation: 'pipeline'

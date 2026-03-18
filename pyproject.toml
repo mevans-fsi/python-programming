@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "general-python-programming"
+version = "0.1.0"
+description = "Virtual environment for programming"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["python-dotenv", "GitPython", "colorlog"]
+
+[tool.setuptools]
+packages = ["utils"] # Tells Python which folders to treat as modules
+
+[tool.ruff]
+# Target version for syntax
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+# E/W = pycodestyle (Flake8)
+# F = Pyflakes (Flake8)
+# I = isort
+# B = flake8-bugbear (common enterprise additions)
+select = ["E", "W", "F", "I", "B", "C90"]
+ignore = ["E501"]                         # Ignore line length errors (let the formatter handle it)
+
+[tool.ruff.format]
+# Mimic Black's style
+quote-style = "double"
+indent-style = "space"
+
+[tool.bandit]
+exclude_dirs = [
+    "*/.conda/*",
+    "*/.venv/*",
+    "*/.vscode/*",
+    "*/build/*",
+    "*/fsi-lib.egg-info/*",
+]
