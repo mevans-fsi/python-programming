@@ -188,6 +188,7 @@ cython_debug/
 htmlcov/
 .coverage
 coverage.xml
+junit.xml
 pytest-results.xml
 bandit-results.xml
 pip-audit-report.md
