@@ -19,10 +19,18 @@ Repository = "https://github.com/mevans-fsi/general-python-programming"
 [tool.setuptools]
 packages = ["utils", "tests"]
 
+[tool.coverage.run]
+omit = [
+    "tests/*",        # Ignore everything in the tests folder
+    "**/__init__.py", # Usually good to ignore empty init files
+    ".venv/*",        # CRITICAL: Prevents measuring library code
+    "setup.py",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = "test_*.py"
-addopts = "--strict-markers --cov=utils --cov-report=term-missing"
+addopts = "--strict-markers --cov=. --cov-report=xml --cov-report=term-missing"
 
 [tool.ruff]
 # Target version for syntax
