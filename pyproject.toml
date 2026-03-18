@@ -10,8 +10,19 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = ["python-dotenv", "GitPython", "colorlog"]
 
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff", "bandit[toml]", "pip-audit"]
+
+[project.urls]
+Repository = "https://github.com/mevans-fsi/general-python-programming"
+
 [tool.setuptools]
-packages = ["utils"] # Tells Python which folders to treat as modules
+packages = ["utils", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+addopts = "--strict-markers --cov=utils --cov-report=term-missing"
 
 [tool.ruff]
 # Target version for syntax
@@ -38,4 +49,5 @@ exclude_dirs = [
     "*/.vscode/*",
     "*/build/*",
     "*/fsi-lib.egg-info/*",
+    "tests",
 ]

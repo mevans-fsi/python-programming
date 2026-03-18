@@ -1,0 +1,93 @@
+name: CI - Lint, Security, and Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# ADD THIS BLOCK TO FIX THE PERMISSION ERROR
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    # ADD THIS TO OPT-IN TO NODE 24 AS REQUESTED BY THE WARNING
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+    steps:
+    - name: Check out repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install ".[dev]"
+
+    - name: 🛡️ Security Audit (pip-audit)
+      continue-on-error: true 
+      run: pip-audit --format markdown --output pip-audit-report.md
+
+    - name: 🔍 Security Scan (Bandit)
+      continue-on-error: true
+      run: bandit -c pyproject.toml -r . -ll -i -f xml -o bandit-results.xml
+
+    - name: 🎨 Lint & Format (Ruff)
+      continue-on-error: true 
+      run: |
+        ruff check . --output-format=github
+        ruff format --check .
+
+    - name: 🧪 Run Tests & Coverage (Pytest)
+      env:
+        TEST_CREDENTIAL: ${{ secrets.TEST_CREDENTIAL }}
+      run: |
+        pytest --junitxml=pytest-results.xml --cov=utils --cov-report=xml:coverage.xml --cov-report=html:htmlcov
+
+    - name: 📊 Upload All Reports & Coverage
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ci-reports-and-coverage
+        path: |
+          pip-audit-report.md
+          bandit-results.xml
+          pytest-results.xml
+          coverage.xml
+          htmlcov/
+
+    - name: 🏁 Publish Test Summary
+      if: always()
+      uses: mikepenz/action-junit-report@v4
+      with:
+        # Fixed pathing to avoid "different number of items" error
+        report_paths: "**/pytest-results.xml"
+        # We'll let Bandit be an artifact for now to keep the UI clean
+        check_name: "Pytest Results"
+
+    - name: 📝 Job Summary
+      if: always()
+      run: |
+        echo "### Pipeline Complete" >> $GITHUB_STEP_SUMMARY
+        echo "Check the **Artifacts** for the full HTML coverage report." >> $GITHUB_STEP_SUMMARY
+
+    - name: ☂️ Upload Coverage to Codecov
+      uses: codecov/codecov-action@v4
+      with:
+        file: ./coverage.xml
+        token: ${{ secrets.CODECOV_TOKEN }} # Get this from codecov.io
+        fail_ci_if_error: true
