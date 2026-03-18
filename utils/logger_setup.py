@@ -2,13 +2,7 @@ import logging
 import sys
 from logging.handlers import RotatingFileHandler
 
-# Try to import colorlog, fall back to plain text if not installed
-try:
-    from colorlog import ColoredFormatter
-
-    COLOR_AVAILABLE = True
-except ImportError:
-    COLOR_AVAILABLE = False
+from colorlog import ColoredFormatter
 
 
 def setup_universal_logging(default_level=logging.INFO, log_file="app.log"):
@@ -26,22 +20,19 @@ def setup_universal_logging(default_level=logging.INFO, log_file="app.log"):
 
     # 2. Define Formats
     # Console format: Level [Module Name] Message
-    if COLOR_AVAILABLE:
-        console_format = "%(log_color)s%(levelname)-8s %(cyan)s[%(name)s]%(reset)s %(blue)s%(message)s"
-        console_formatter = ColoredFormatter(
-            console_format,
-            log_colors={
-                "DEBUG": "white",
-                "INFO": "green",
-                "WARNING": "yellow",
-                "ERROR": "red",
-                "CRITICAL": "bold_red",
-            },
-        )
-    else:
-        # Fallback format if colorlog is missing
-        console_format = "%(levelname)-8s [%(name)s] %(message)s"
-        console_formatter = logging.Formatter(console_format)
+    console_format = (
+        "%(log_color)s%(levelname)-8s %(cyan)s[%(name)s]%(reset)s %(blue)s%(message)s"
+    )
+    console_formatter = ColoredFormatter(
+        console_format,
+        log_colors={
+            "DEBUG": "white",
+            "INFO": "green",
+            "WARNING": "yellow",
+            "ERROR": "red",
+            "CRITICAL": "bold_red",
+        },
+    )
 
     # File format: Standard ISO timestamp and detailed info
     file_format = (
