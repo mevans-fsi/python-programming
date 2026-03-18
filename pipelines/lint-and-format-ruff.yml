@@ -12,19 +12,25 @@ steps:
 
 - script: |
     python -m pip install --upgrade pip
-    pip install ruff
-  displayName: 'Install Ruff'
+    pip install ".[dev]"
+  displayName: 'Install Project & Dev Dependencies'
 
 - script: |
-    # 1. Check for linting errors (Flake8 replacement)
+    # 1. Check for linting errors
     ruff check . --output-format=junit > ruff-results.xml
-    # 2. Check for formatting issues (Black replacement)
+    # 2. Check for formatting issues
     ruff format --check .
   displayName: 'Run Ruff Lint & Format'
+
+- script: |
+    pytest --junitxml=pytest-results.xml
+  displayName: 'Run Tests with Pytest'
 
 - task: PublishTestResults@2
   condition: succeededOrFailed()
   inputs:
-    testResultsFiles: 'ruff-results.xml'
-    testRunTitle: 'Ruff Linting Results'
-  displayName: 'Publish Linting Results'
+    testResultsFiles: |
+      ruff-results.xml
+      pytest-results.xml
+    testRunTitle: 'Ruff & Pytest Results'
+  displayName: 'Publish Test & Lint Results'
