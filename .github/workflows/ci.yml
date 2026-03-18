@@ -11,9 +11,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 permissions:
   contents: read
   checks: write
@@ -26,6 +23,8 @@ jobs:
     steps:
     - name: Check out repository
       uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
 
     - name: Set up Python 3.12
       uses: actions/setup-python@v5
@@ -58,11 +57,8 @@ jobs:
         TEST_CREDENTIAL: ${{ secrets.TEST_CREDENTIAL }}
         PYTHONPATH: .
       run: |
-        # We use --cov-report=xml (without the filename) then move it to be safe
-        pytest --junitxml=junit.xml \
-               --cov=. \
-               --cov-report=xml \
-               --cov-report=term-missing
+        # Configuration is pulled from pyproject.toml
+        pytest --junitxml=junit.xml
 
     - name: 📊 Upload All Reports as Artifacts
       if: always()
@@ -94,7 +90,8 @@ jobs:
       uses: codecov/codecov-action@v5
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
-        files: ./coverage.xml,./junit.xml
+        slug: mevans-fsi/general-python-programming
+        files: ./coverage.xml
         flags: unittests
         name: codecov-umbrella
         fail_ci_if_error: true
