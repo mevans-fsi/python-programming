@@ -57,6 +57,7 @@ jobs:
         TEST_CREDENTIAL: ${{ secrets.TEST_CREDENTIAL }}
         PYTHONPATH: .
       run: |
+        # Configuration is pulled from pyproject.toml
         pytest --junitxml=junit.xml
 
     - name: 📊 Upload All Reports as Artifacts
@@ -89,7 +90,7 @@ jobs:
       uses: codecov/codecov-action@v5
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
-        slug: mevans-fsi/general-python-programming
+        slug: mevans-fsi/python-programming
         files: ./coverage.xml
         flags: unittests
         name: codecov-umbrella
