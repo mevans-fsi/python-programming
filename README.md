@@ -1,6 +1,12 @@
-![CI Status](https://github.com/mevans-fsi/python-programming/actions/workflows/ci.yml/badge.svg)
-
 # General Python Programming
+
+| | |
+| --- | --- |
+| **Testing** | [![CI Status](https://github.com/mevans-fsi/python-programming/actions/workflows/ci.yml/badge.svg)](https://github.com/mevans-fsi/python-programming/actions/workflows/ci.yml) |
+| **Code Quality** | [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff) [![Security: Bandit](https://img.shields.io/badge/security-bandit-yellow.svg)](https://github.com/PyCQA/bandit) |
+| **Meta** | [![Python Version](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/release/python-3120/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) |
+
+---
 
 A modern Python project template with utility functions for file operations, logging, and environment management.
 
