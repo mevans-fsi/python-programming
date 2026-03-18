@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [ main ]
 
+  workflow_dispatch:
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -55,8 +57,9 @@ jobs:
     - name: 🧪 Run Tests & Coverage (Pytest)
       env:
         TEST_CREDENTIAL: ${{ secrets.TEST_CREDENTIAL }}
+        PYTHONPATH: .
       run: |
-        pytest --junitxml=pytest-results.xml --cov=utils --cov-report=xml:coverage.xml --cov-report=html:htmlcov
+        pytest --junitxml=pytest-results.xml --cov=utils --cov-report=term-missing --cov-report=xml:coverage.xml
 
     - name: 📊 Upload All Reports & Coverage
       if: always()
