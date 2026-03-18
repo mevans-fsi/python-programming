@@ -14,9 +14,9 @@ def setup_logging():
 
 def test_get_env_variable_existing():
     # Set a temporary environment variable for testing
-    os.environ["TEST_CREDENTIAL"] = "some_value"
+    os.environ["TEST_CREDENTIAL"] = "doisa782ubfdsa0q"
     val = get_env_variable("TEST_CREDENTIAL")
-    assert val == "some_value"
+    assert val == "doisa782ubfdsa0q"
 
 
 def test_get_git_root():

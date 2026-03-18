@@ -182,3 +182,12 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+
+# CI/CD Artifacts
+htmlcov/
+.coverage
+coverage.xml
+pytest-results.xml
+bandit-results.xml
+pip-audit-report.md

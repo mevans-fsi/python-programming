@@ -1,3 +1,5 @@
+![CI Status](https://github.com/mevans-fsi/python-programming/actions/workflows/ci.yml/badge.svg)
+
 # General Python Programming
 
 A modern Python project template with utility functions for file operations, logging, and environment management.
