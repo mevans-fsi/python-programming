@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Template project for Python development"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["colorlog", "GitPython", "python-dotenv"]
+dependencies = ["colorlog", "GitPython", "python-dotenv", "pyzipper"]
 
 [project.optional-dependencies]
 dev = ["bandit[toml]", "pip-audit", "pytest", "pytest-cov", "ruff"]
@@ -17,7 +17,7 @@ dev = ["bandit[toml]", "pip-audit", "pytest", "pytest-cov", "ruff"]
 Repository = "https://github.com/mevans-fsi/python-programming"
 
 [tool.setuptools]
-packages = ["utils", "tests"]
+packages = ["utils"]
 
 [tool.coverage.run]
 omit = [
