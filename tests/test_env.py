@@ -1,3 +1,7 @@
+"""
+Unit tests for the environment management and file operation utilities.
+"""
+
 import logging
 import os
 from pathlib import Path
@@ -15,16 +19,19 @@ from utils.logger_setup import setup_universal_logging
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_logging():
+    """Sets up logging for the test session."""
     setup_universal_logging(default_level=logging.DEBUG)
 
 
 def test_create_directories():
+    """Tests the creation of default directories."""
     create_directories()
     assert os.path.isdir("input")
     assert os.path.isdir("output")
 
 
 def test_get_env_variable_existing():
+    """Tests retrieval of an existing environment variable."""
     # Set a temporary environment variable for testing
     os.environ["TEST_CREDENTIAL"] = "doisa782ubfdsa0q"
     val = get_env_variable("TEST_CREDENTIAL")
@@ -32,6 +39,7 @@ def test_get_env_variable_existing():
 
 
 def test_get_env_variable_existing_unredacted():
+    """Tests retrieval of an existing environment variable without redaction."""
     # Set a temporary environment variable for testing
     os.environ["TEST_CREDENTIAL"] = "doisa782ubfdsa0q"
     val = get_env_variable("TEST_CREDENTIAL", redact=False)
@@ -39,6 +47,7 @@ def test_get_env_variable_existing_unredacted():
 
 
 def test_get_env_variable_missing_required():
+    """Tests that a missing required environment variable raises an exception."""
     from utils.file_ops import MissingEnvironmentVariable
 
     with pytest.raises(MissingEnvironmentVariable):
@@ -46,11 +55,13 @@ def test_get_env_variable_missing_required():
 
 
 def test_get_env_variable_missing_not_required():
+    """Tests retrieval of a missing non-required environment variable with a default value."""
     val = get_env_variable("NON_EXISTENT_VAR", required=False, default="default_val")
     assert val == "default_val"
 
 
 def test_get_git_root():
+    """Tests that the correct Git root directory is returned."""
     # Current directory is in a Git repository
     git_root = get_git_root()
     assert git_root is not None
@@ -64,6 +75,7 @@ def test_get_git_root():
 
 
 def test_zip_files_with_password():
+    """Tests the creation of a password-protected ZIP archive."""
     # Get the directory where THIS test file lives
     current_dir = Path(__file__).parent
 

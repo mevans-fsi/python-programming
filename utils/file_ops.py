@@ -46,7 +46,16 @@ def create_directories(directories: List[str] = None) -> None:
 
 
 def get_git_root(path: str = None):
-    """Returns the root directory of the Git repository that contains the given path."""
+    """
+    Returns the root directory of the Git repository that contains the given path.
+
+    Args:
+        path (str, optional): The path to start searching from. Defaults to the current
+            working directory.
+
+    Returns:
+        str: The root directory of the Git repository, or None if not in a repository.
+    """
     if path is None:
         path = os.getcwd()
     logger.debug("Getting git root for %s", path)
@@ -61,6 +70,8 @@ def get_git_root(path: str = None):
 
 
 class MissingEnvironmentVariable(RuntimeError):
+    """Exception raised when a required environment variable is missing."""
+
     pass
 
 
@@ -137,6 +148,16 @@ def get_env_variable(
 def zip_files_with_password(
     files: List[str], zip_filename: str, password: str, output_dir: str = "."
 ) -> None:
+    """
+    Creates a password-protected ZIP archive containing the specified files.
+
+    Args:
+        files (List[str]): A list of file paths to be included in the ZIP archive.
+        zip_filename (str): The name of the resulting ZIP file.
+        password (str): The password to protect the ZIP archive.
+        output_dir (str, optional): The directory where the ZIP file will be saved.
+            Defaults to the current directory (".").
+    """
     # 1. Create the output directory if it doesn't exist
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
@@ -159,4 +180,4 @@ def zip_files_with_password(
                 # the full local path of the source files
                 zf.write(file, arcname=os.path.basename(file))
             else:
-                print(f"File not found: {file}")
+                logger.warning("File not found: %s", file)

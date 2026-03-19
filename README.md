@@ -15,7 +15,7 @@ A modern Python project template with utility functions for file operations, log
 - **Logging Setup**: Standardized logging with console colors and file rotation.
 - **File Operations**: Utilities for directory management, environment variable loading, and Git integration.
 - **Modern Plumbing**: Uses `pyproject.toml` for dependency management and project configuration.
-- **CI/CD Ready**: Includes configurations for Azure Pipelines (linting, testing, security checks).
+- **CI/CD Ready**: Includes configurations for GitHub Actions (linting, testing, security checks).
 
 ## Installation
 
@@ -84,7 +84,7 @@ pip-audit
 
 ## Project Structure
 
-- `utils/`: Core utility modules.
+- `utils/`: Core utility modules for file operations and logging.
 - `tests/`: Test suite using `pytest`.
-- `pipelines/`: Azure DevOps pipeline definitions.
-- `pyproject.toml`: Project metadata and configuration.
+- `.github/workflows/`: CI/CD pipeline definitions for GitHub Actions.
+- `pyproject.toml`: Project metadata, dependency management, and tool configurations.
