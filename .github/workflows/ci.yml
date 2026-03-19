@@ -58,7 +58,7 @@ jobs:
         PYTHONPATH: .
       run: |
         # Configuration is pulled from pyproject.toml
-        pytest --junitxml=junit.xml
+        pytest --cov-report=xml:coverage.xml --junitxml=junit.xml
 
     - name: 📊 Upload All Reports as Artifacts
       if: always()
@@ -90,9 +90,8 @@ jobs:
       uses: codecov/codecov-action@v5
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
-        slug: mevans-fsi/python-programming
         files: ./coverage.xml
         flags: unittests
         name: codecov-umbrella
         fail_ci_if_error: true
-        verbose: true # This will show us EXACTLY why it might be failing in the logs
+        verbose: true
