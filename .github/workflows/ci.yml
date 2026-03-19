@@ -58,7 +58,7 @@ jobs:
         PYTHONPATH: .
       run: |
         # Configuration is pulled from pyproject.toml
-        pytest --cov-report=xml:coverage.xml --junitxml=junit.xml
+        pytest --junitxml=junit.xml
 
     - name: 📊 Upload All Reports as Artifacts
       if: always()
