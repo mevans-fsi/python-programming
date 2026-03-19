@@ -20,6 +20,7 @@ import os
 from pathlib import Path
 from typing import List
 
+import pyzipper
 from dotenv import load_dotenv
 from git import InvalidGitRepositoryError, NoSuchPathError, Repo
 
@@ -131,3 +132,31 @@ def get_env_variable(
         logger.debug("Loaded env var %s = [REDACTED]", name)
 
     return value
+
+
+def zip_files_with_password(
+    files: List[str], zip_filename: str, password: str, output_dir: str = "."
+) -> None:
+    # 1. Create the output directory if it doesn't exist
+    if not os.path.exists(output_dir):
+        os.makedirs(output_dir)
+
+    # 2. Combine the directory and filename
+    full_zip_path = os.path.join(output_dir, zip_filename)
+
+    secret_password = password.encode("utf-8")
+
+    with pyzipper.AESZipFile(
+        full_zip_path,
+        "w",
+        compression=pyzipper.ZIP_DEFLATED,
+        encryption=pyzipper.WZ_AES,
+    ) as zf:
+        zf.setpassword(secret_password)
+        for file in files:
+            if os.path.exists(file):
+                # Using os.path.basename so the ZIP doesn't contain
+                # the full local path of the source files
+                zf.write(file, arcname=os.path.basename(file))
+            else:
+                print(f"File not found: {file}")

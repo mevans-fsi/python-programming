@@ -1,9 +1,15 @@
 import logging
 import os
+from pathlib import Path
 
 import pytest
 
-from utils.file_ops import create_directories, get_env_variable, get_git_root
+from utils.file_ops import (
+    create_directories,
+    get_env_variable,
+    get_git_root,
+    zip_files_with_password,
+)
 from utils.logger_setup import setup_universal_logging
 
 
@@ -55,3 +61,26 @@ def test_get_git_root():
     non_existent_path = "/path/to/non/existent/directory"
     git_root = get_git_root(non_existent_path)
     assert git_root is None
+
+
+def test_zip_files_with_password():
+    # Get the directory where THIS test file lives
+    current_dir = Path(__file__).parent
+
+    # Anchor your paths!
+    # This looks for README.md one level up from the test folder
+    readme_path = current_dir.parent / "README.md"
+
+    # Define your output relative to the test folder
+    output_dir = current_dir / "test_output"
+    zip_filename = "test_zip.zip"
+    password = "test_password"
+
+    # Convert Path objects to strings for your function
+    files = [str(readme_path), "/path/to/non/existent/directory"]
+
+    zip_files_with_password(files, zip_filename, password, str(output_dir))
+
+    # Assertion using the anchored path
+    expected_zip = output_dir / zip_filename
+    assert expected_zip.exists()
