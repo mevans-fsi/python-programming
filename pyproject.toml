@@ -3,18 +3,18 @@ requires = ["setuptools", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "general-python-programming"
+name = "python-programming"
 version = "0.1.0"
-description = "Virtual environment for programming"
+description = "Template project for Python development"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["python-dotenv", "GitPython", "colorlog"]
+dependencies = ["colorlog", "GitPython", "python-dotenv"]
 
 [project.optional-dependencies]
 dev = ["bandit[toml]", "pip-audit", "pytest", "pytest-cov", "ruff"]
 
 [project.urls]
-Repository = "https://github.com/mevans-fsi/general-python-programming"
+Repository = "https://github.com/mevans-fsi/python-programming"
 
 [tool.setuptools]
 packages = ["utils", "tests"]
