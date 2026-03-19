@@ -1,5 +1,11 @@
 #!/bin/bash
 
+# run_py_with_logging.sh
+#
+# This script executes a Python script and redirects its output to log files.
+# It captures the exit code and generates a summary log, which can be used
+# in CI/CD pipelines to report the status of the execution.
+
 # Configuration
 LOG_DIR="$1"
 SCRIPT_PATH="$2"
