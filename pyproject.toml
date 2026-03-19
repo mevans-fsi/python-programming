@@ -2,7 +2,7 @@
 requires = ["setuptools", "wheel"]
 build-backend = "setuptools.build_meta"
 
-[project]
+[project] # CHANGE THIS FOR YOUR PROJECT
 name = "python-programming"
 version = "0.1.0"
 description = "Template project for Python development"
@@ -14,7 +14,7 @@ dependencies = ["colorlog", "GitPython", "python-dotenv", "pyzipper"]
 dev = ["bandit[toml]", "pip-audit", "pytest", "pytest-cov", "ruff"]
 
 [project.urls]
-Repository = "https://github.com/mevans-fsi/python-programming"
+Repository = "https://github.com/mevans-fsi/python-programming" # CHANGE THIS FOR YOUR PROJECT
 
 [tool.setuptools]
 packages = ["utils"]
@@ -56,6 +56,5 @@ exclude_dirs = [
     "*/.venv/*",
     "*/.vscode/*",
     "*/build/*",
-    "*/fsi-lib.egg-info/*",
     "tests",
 ]
