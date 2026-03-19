@@ -1,3 +1,6 @@
+fixes:
+  - "/home/runner/work/python-programming/python-programming/::"
+
 coverage:
   status:
     project:
