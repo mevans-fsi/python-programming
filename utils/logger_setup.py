@@ -1,3 +1,8 @@
+"""
+This module provides standardized logging configuration for the project.
+Includes console output with colors and a rotating file log.
+"""
+
 import logging
 import sys
 from logging.handlers import RotatingFileHandler
@@ -9,6 +14,10 @@ def setup_universal_logging(default_level=logging.INFO, log_file="app.log"):
     """
     Sets up a global logging configuration for the entire project.
     Includes colorized console output and plain text file output.
+
+    Args:
+        default_level (int): The logging level for the root logger.
+        log_file (str): The name of the log file to be created.
     """
     # 1. Create the root logger
     root_logger = logging.getLogger()

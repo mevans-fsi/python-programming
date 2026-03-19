@@ -15,7 +15,27 @@ A modern Python project template with utility functions for file operations, log
 - **Logging Setup**: Standardized logging with console colors and file rotation.
 - **File Operations**: Utilities for directory management, environment variable loading, and Git integration.
 - **Modern Plumbing**: Uses `pyproject.toml` for dependency management and project configuration.
-- **CI/CD Ready**: Includes configurations for Azure Pipelines (linting, testing, security checks).
+- **CI/CD Ready**: Includes configurations for GitHub Actions (linting, testing, security checks).
+
+## Template Setup
+
+To use this project as a template, please follow these steps:
+
+1.  **Update `pyproject.toml`**:
+    -   Modify the `[project]` section, including `name`, `version`, `description`, and `dependencies`.
+    -   Update the `[project.urls]` section with your repository URL.
+2.  **Configure CI/CD**:
+    -   **GitHub Actions**: Ensure the `.github/workflows/ci.yml` file is configured correctly for your branch names and environments.
+    -   **Codecov**:
+        -   Create a [Codecov](https://codecov.io/) account and link it to your repository.
+        -   Retrieve your `CODECOV_TOKEN` from the Codecov repository settings.
+        -   Add the token as a repository secret in GitHub: `Settings > Secrets and variables > Actions > New repository secret`.
+3.  **Update `README.md`**:
+    -   Replace the badges at the top with your own (testing, code quality, etc.).
+    -   Adjust the project description and usage examples to match your specific application.
+4.  **Manage Dependencies**:
+    -   Add project-specific dependencies to the `dependencies` list in `pyproject.toml`.
+    -   If additional dev tools are needed, add them to `[project.optional-dependencies]`.
 
 ## Installation
 
@@ -84,7 +104,7 @@ pip-audit
 
 ## Project Structure
 
-- `utils/`: Core utility modules.
+- `utils/`: Core utility modules for file operations and logging.
 - `tests/`: Test suite using `pytest`.
-- `pipelines/`: Azure DevOps pipeline definitions.
-- `pyproject.toml`: Project metadata and configuration.
+- `.github/workflows/`: CI/CD pipeline definitions for GitHub Actions.
+- `pyproject.toml`: Project metadata, dependency management, and tool configurations.
