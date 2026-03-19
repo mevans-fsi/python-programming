@@ -44,6 +44,21 @@ def create_directories(directories: List[str] = None) -> None:
         directory.mkdir(parents=True, exist_ok=True)
 
 
+def get_git_root(path: str = None):
+    """Returns the root directory of the Git repository that contains the given path."""
+    if path is None:
+        path = os.getcwd()
+    logger.debug("Getting git root for %s", path)
+    try:
+        # search_parent_directories finds the .git folder by walking up the tree
+        git_repo = Repo(path, search_parent_directories=True)
+        git_root = git_repo.git.rev_parse("--show-toplevel")
+        return git_root
+    except (InvalidGitRepositoryError, NoSuchPathError):
+        # These are the expected "failures" if the path isn't in a repo
+        return None
+
+
 class MissingEnvironmentVariable(RuntimeError):
     pass
 
@@ -59,7 +74,7 @@ def load_env_once() -> None:
     if _ENV_LOADED:
         return
 
-    env_path = Path(__file__).resolve().parent.parent / ".env"
+    env_path = Path(get_git_root()).resolve() / ".env"
 
     if env_path.exists():
         load_dotenv(dotenv_path=env_path, override=False)
@@ -116,18 +131,3 @@ def get_env_variable(
         logger.debug("Loaded env var %s = [REDACTED]", name)
 
     return value
-
-
-def get_git_root(path: str = None):
-    """Returns the root directory of the Git repository that contains the given path."""
-    if path is None:
-        path = os.getcwd()
-    logger.debug("Getting git root for %s", path)
-    try:
-        # search_parent_directories finds the .git folder by walking up the tree
-        git_repo = Repo(path, search_parent_directories=True)
-        git_root = git_repo.git.rev_parse("--show-toplevel")
-        return git_root
-    except (InvalidGitRepositoryError, NoSuchPathError):
-        # These are the expected "failures" if the path isn't in a repo
-        return None
