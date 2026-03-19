@@ -192,3 +192,9 @@ junit.xml
 pytest-results.xml
 bandit-results.xml
 pip-audit-report.md
+
+
+# Other generated files
+*.zip
+*.parquet
+*.gzip
