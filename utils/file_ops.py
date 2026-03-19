@@ -131,7 +131,3 @@ def get_git_root(path: str = None):
     except (InvalidGitRepositoryError, NoSuchPathError):
         # These are the expected "failures" if the path isn't in a repo
         return None
-    except Exception as e:
-        # Optional: Catch other unexpected errors but log them so you know what happened
-        print(f"An unexpected error occurred: {e}")
-        return None
