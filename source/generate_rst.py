@@ -94,17 +94,7 @@ def find_modules(root_dir, exclude_dirs=None):
 if __name__ == "__main__":
     source_code_path = get_git_root()
     output_directory = "./source/UNUSED_GENERATED_RST"
-    excluded_directories = set(
-        [
-            "build",
-            "tests",
-            "docs",
-            ".git",
-            "__pycache__",
-            "examples",
-        ]
-        + EXCLUDED_DIRS
-    )
+    excluded_directories = EXCLUDED_DIRS
 
     # Ensure the output directory exists
     os.makedirs(output_directory, exist_ok=True)

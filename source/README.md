@@ -155,9 +155,9 @@ Sphinx documentation is written in **reStructuredText (.rst)** format. Here's ho
 ## Iterating and Updating
 
 After making changes to your docstrings or `.rst` files, you'll need to rebuild the documentation to see the updates.
-If you want to completely rebuild documentation, you can run `make clean` first:
+If you want to completely rebuild documentation, you can remove the `build` folder first:
 
 ```bash
-make clean
-make html
+rm ./build
+sphinx-build -M html source build
 ```
