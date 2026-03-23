@@ -69,15 +69,15 @@ def get_git_root(path: str | None = None) -> str | None:
         return None
 
 
-def get_git_repo_name() -> str:
+def get_git_repo_name(path: str | None = None) -> str:
     """Returns the name of the current Git repository.
 
     Returns:
-        str: The name of the Git repository (the directory name).
+        str: The name of the Git repository, or None if not in a repository.
     """
-    git_root = get_git_root()
+    git_root = get_git_root(path)
     if git_root is None:
-        return os.path.basename(os.getcwd())
+        return None
     return os.path.basename(git_root)
 
 
