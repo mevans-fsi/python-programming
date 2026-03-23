@@ -135,7 +135,6 @@ if __name__ == "__main__":
             parts = Path(module_rel_path).parts
             if module_rel_path in [
                 os.path.join("source", "conf"),
-                os.path.join("utils", "generate_rst"),
             ]:
                 output_subdir = os.path.join(git_root, "source", "reference")
                 # Adjust module path for these
