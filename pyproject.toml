@@ -12,6 +12,16 @@ dependencies = ["colorlog", "GitPython", "python-dotenv", "pyzipper"]
 
 [project.optional-dependencies]
 dev = ["bandit[toml]", "pip-audit", "pytest", "pytest-cov", "ruff"]
+sphinx = [
+    "sphinx", 
+    "pydata-sphinx-theme", 
+    "myst-parser", 
+    "sphinx-copybutton", 
+    "nbsphinx", 
+]
+
+[project.scripts]
+build-docs = "sphinx.cmd.build:main"
 
 [project.urls]
 Repository = "https://github.com/mevans-fsi/python-programming" # CHANGE THIS FOR YOUR PROJECT
