@@ -138,7 +138,6 @@ def run_generator(git_root: str, excluded_directories: list):
             parts = Path(module_rel_path).parts
             if module_rel_path in [
                 os.path.join("source", "conf"),
-                os.path.join("utils", "generate_rst"),
             ]:
                 output_subdir = os.path.join(git_root, "source", "reference")
                 # Adjust module path for these
