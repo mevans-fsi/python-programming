@@ -30,12 +30,13 @@ _ENV_LOADED = False
 
 
 def create_directories(directories: List[str] = None) -> None:
-    """
-    Creates multiple directories if they don't exist. Creates input and output
-    directories by default.
+    """Creates multiple directories if they don't exist.
+
+    Creates input and output directories by default.
 
     Args:
-        directories (list): A list of directory paths to be created.
+        directories (list, optional): A list of directory paths to be created.
+            Defaults to ["input", "output"].
     """
     if directories is None:
         directories = ["input", "output"]
@@ -45,9 +46,8 @@ def create_directories(directories: List[str] = None) -> None:
         directory.mkdir(parents=True, exist_ok=True)
 
 
-def get_git_root(path: str = None):
-    """
-    Returns the root directory of the Git repository that contains the given path.
+def get_git_root(path: str = None) -> str:
+    """Returns the root directory of the Git repository containing the path.
 
     Args:
         path (str, optional): The path to start searching from. Defaults to the current
@@ -69,7 +69,12 @@ def get_git_root(path: str = None):
         return None
 
 
-def get_git_repo_name():
+def get_git_repo_name() -> str:
+    """Returns the name of the current Git repository.
+
+    Returns:
+        str: The name of the Git repository (the directory name).
+    """
     git_root = get_git_root()
     return os.path.basename(git_root)
 
@@ -81,10 +86,9 @@ class MissingEnvironmentVariable(RuntimeError):
 
 
 def load_env_once() -> None:
-    """
-    Load .env file from project root if it exists.
-    Does NOT override existing environment variables.
-    Safe to call multiple times.
+    """Loads .env file from the project root if it exists.
+
+    Does NOT override existing environment variables. Safe to call multiple times.
     """
     global _ENV_LOADED
 
@@ -104,25 +108,26 @@ def load_env_once() -> None:
 
 def get_env_variable(
     name: str,
-    *,  # Forces subsequent parameters to be passed by name
+    *,
     required: bool = True,
     default=None,
     redact: bool = True,
 ) -> str:
-    """
-    Fetch an environment variable with strong diagnostics.
+    """Fetches an environment variable with strong diagnostics.
 
     Args:
-        name: Variable name
-        required: If True, crash if missing
-        default: Value to return if missing and not required
-        redact: Hide value in logs (for secrets)
+        name (str): The name of the environment variable.
+        required (bool, optional): If True, raises an exception if the variable
+            is missing. Defaults to True.
+        default (any, optional): The value to return if the variable is missing
+            and not required. Defaults to None.
+        redact (bool, optional): If True, hides the value in logs. Defaults to True.
 
     Returns:
-        Environment variable value
+        str: The value of the environment variable.
 
     Raises:
-        MissingEnvironmentVariable if required and missing
+        MissingEnvironmentVariable: If the variable is required and missing.
     """
 
     load_env_once()

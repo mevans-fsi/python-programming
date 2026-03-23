@@ -100,41 +100,39 @@ For more details, please see the [Google](https://google.github.io/styleguide/py
 
 Sphinx documentation is written in **reStructuredText (.rst)** format. Here's how to create and add these files:
 
-1. **Create new `.rst` files** using a plain text editor (e.g., `my_feature.rst`, `api/my_module.rst`).
-2. **Use reStructuredText syntax** to structure your documentation (headings, paragraphs, lists, code blocks, etc.). Refer to the [reStructuredText Primer](https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html) for details.
-3. **For API documentation (documenting Python code):**
-    - Create `.rst` files typically in a subdirectory like `source/api/`.
-    - Use the `.. automodule::`, `.. autoclass::`, and `.. autofunction::` directives to automatically pull documentation from your Python docstrings.
+### For API documentation (documenting Python code):
 
-        ```rst
-        # source/api/my_module.rst
+We use an automated script to generate `.rst` files for Python modules. This script is **automatically executed** during the Sphinx build process.
 
-        my\_module Module
-        =================
+1. **Ensure the project root is in your PYTHONPATH** (if running Sphinx manually):
 
-        .. automodule:: your_package.my_module
-           :members:
-           :undoc-members:
-           :show-inheritance:
-        ```
-
-4. **Link your `.rst` files in the `toctree` directive** within your main `source/index.rst` file. This creates the navigation structure of your documentation.
-
-    ```rst
-    .. toctree::
-       :maxdepth: 2
-       :caption: User Guide:
-
-       my_feature
-       another_feature
-
-    .. toctree::
-       :maxdepth: 2
-       :caption: API Reference:
-       :glob:
-
-       api/*
+    ```bash
+    export PYTHONPATH=$PYTHONPATH:.
     ```
+
+    The build process scans the project and automatically places `.rst` files in the appropriate subdirectories within `source/` (e.g., `source/utils/`, `source/reference/`).
+
+2. **Verify the generated files** in the `source/` directory after the build.
+
+### For manual documentation:
+
+1. **Create new `.rst` files** using a plain text editor (e.g., `concepts/my_concept.rst`, `tutorials/my_tutorial.rst`).
+2. **Use reStructuredText syntax** to structure your documentation. Refer to the [reStructuredText Primer](https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html) for details.
+
+### Linking Files:
+
+**Link your `.rst` files in the `toctree` directive** within your main `source/index.rst` file. This creates the navigation structure of your documentation.
+
+```rst
+.. toctree::
+   :maxdepth: 2
+   :caption: API Reference:
+   :glob:
+
+   api/*
+   utils/*
+   reference/*
+```
 
 `:glob:` allows us to use wildcard characters
 
@@ -142,7 +140,7 @@ Sphinx documentation is written in **reStructuredText (.rst)** format. Here's ho
 
 ## Building the Documentation
 
-1. **Navigate to the project's root directory** in your terminal (`./Data-Shelter/`).
+1. **Navigate to the project's root directory** in your terminal.
 
 2. **Run the Sphinx build command:**
 
@@ -154,10 +152,10 @@ Sphinx documentation is written in **reStructuredText (.rst)** format. Here's ho
 
 ## Iterating and Updating
 
-After making changes to your docstrings or `.rst` files, you'll need to rebuild the documentation to see the updates.
-If you want to completely rebuild documentation, you can remove the `build` folder first:
+After making changes to your docstrings, you can simply rebuild the documentation. The `utils/generate_rst.py` script will be triggered automatically:
 
 ```bash
-rm ./build
+export PYTHONPATH=$PYTHONPATH:.
+rm -rf ./build
 sphinx-build -M html source build
 ```

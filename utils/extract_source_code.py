@@ -1,3 +1,10 @@
+"""
+extract_source_code.py
+
+This module provides utilities for cleaning up project directories by removing
+unwanted files and directories, and clearing Jupyter Notebook outputs.
+"""
+
 import argparse
 import json
 import os
@@ -18,8 +25,12 @@ ALLOWED_EXTENSIONS = {
 }
 
 
-def clear_jupyter_outputs(file_path):
-    """Parses a Jupyter Notebook as JSON and clears cell outputs/execution counts."""
+def clear_jupyter_outputs(file_path: str):
+    """Parses a Jupyter Notebook as JSON and clears cell outputs/execution counts.
+
+    Args:
+        file_path (str): The path to the Jupyter Notebook file.
+    """
     try:
         with open(file_path, "r", encoding="utf-8") as f:
             notebook = json.load(f)
@@ -43,8 +54,15 @@ def clear_jupyter_outputs(file_path):
         print(f"Error processing notebook {file_path}: {e}")
 
 
-def contains_template_html(dir_path):
-    """Checks if a directory recursively contains any '*template*.html' file."""
+def contains_template_html(dir_path: str) -> bool:
+    """Checks if a directory recursively contains any '*template*.html' file.
+
+    Args:
+        dir_path (str): The path to the directory to check.
+
+    Returns:
+        bool: True if a matching template file is found, False otherwise.
+    """
     # Convert string path to a Path object if it isn't one already
     path = Path(dir_path)
 
@@ -61,8 +79,16 @@ def contains_template_html(dir_path):
     return False
 
 
-def should_delete_dir(name, path):
-    """Encapsulates the logic for directory deletion criteria."""
+def should_delete_dir(name: str, path: str) -> bool:
+    """Encapsulates the logic for directory deletion criteria.
+
+    Args:
+        name (str): The name of the directory.
+        path (str): The full path to the directory.
+
+    Returns:
+        bool: True if the directory should be deleted, False otherwise.
+    """
     name_lower = name.lower()
 
     if name_lower == "output":
@@ -75,8 +101,12 @@ def should_delete_dir(name, path):
     return False
 
 
-def clean_directory(target_dir):
-    """Walks the directory to clean files, remove specific folders, and clear notebooks."""
+def clean_directory(target_dir: str):
+    """Walks the directory to clean files, remove folders, and clear notebooks.
+
+    Args:
+        target_dir (str): The root directory to start cleaning from.
+    """
     for root, dirs, files in os.walk(target_dir, topdown=True):
         # 1. Handle Directories
         # We iterate over a copy of 'dirs' so we can safely modify the original

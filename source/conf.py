@@ -9,6 +9,7 @@ import shutil
 import sys
 
 from utils.file_ops import get_git_repo_name, get_git_root
+from utils.generate_rst import EXCLUDED_DIRS, run_generator
 
 PROJECT_ROOT = get_git_root()
 PROJECT_NAME = get_git_repo_name()
@@ -16,45 +17,17 @@ DESTINATION = os.path.join(PROJECT_ROOT, "source/reports")
 sys.path.insert(0, PROJECT_ROOT)
 print(f"Root directory: {PROJECT_ROOT}")
 
-# List of subdirectory names to exclude from sys.path
-EXCLUDED_DIRS = [
-    ".git",
-    ".github",
-    ".idea",
-    ".ipynb_checkpoints",
-    ".pytest_cache",
-    ".venv",
-    ".virtual_documents",
-    ".vscode",
-    f"{PROJECT_NAME}.egg-info",
-    "__pycache__",
-    "build",
-    "docs",
-    "environments",
-    "examples",
-    "input",
-    "img",
-    "js",
-    "output",
-    "tests",
-    "third",
-    "source/_static",
-    "source/_templates",
-    "source/reports",
-    # 'source',
-]
 
-
-# Append all subdirectories within the root directory to sys.path
-# This is so that the .rst files and Sphinx can see modules in other directories
 def add_all_subdirectories_to_path(root_dir=PROJECT_ROOT, excluded_dirs=EXCLUDED_DIRS):
-    """
-    Recursively adds all subdirectories within the root directory to sys.path.
+    """Recursively adds all subdirectories within the root directory to sys.path.
+
+    This is so that the .rst files and Sphinx can see modules in other directories.
 
     Args:
-        root_dir (str): The root directory to start searching from.
+        root_dir (str): The root directory to start searching from. Defaults to
+            PROJECT_ROOT.
         excluded_dirs (list, optional): A list of directory names to exclude.
-                                        Defaults to None.
+            Defaults to EXCLUDED_DIRS.
     """
     if excluded_dirs is None:
         excluded_dirs = set()
@@ -63,7 +36,12 @@ def add_all_subdirectories_to_path(root_dir=PROJECT_ROOT, excluded_dirs=EXCLUDED
 
     for root, dirs, _files in os.walk(root_dir):
         # Modify dirs in-place to prevent os.walk from descending into excluded directories
-        dirs[:] = [d for d in dirs if d not in excluded_dirs]
+        dirs[:] = [
+            d
+            for d in dirs
+            if d not in excluded_dirs
+            and os.path.relpath(os.path.join(root, d), root_dir) not in excluded_dirs
+        ]
         sys.path.append(root)
 
 
@@ -75,9 +53,12 @@ INCLUDED_NOTEBOOKS = [  # Notebooks to include in the source/reports/ directory
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
 
-# --- Functions ---
 def clear_destination() -> None:
-    """Removes old copies from the destination folder."""
+    """Removes old copies from the destination folder.
+
+    Raises:
+        Exception: If the destination folder cannot be cleared.
+    """
     try:
         shutil.rmtree(DESTINATION, ignore_errors=True)
         os.makedirs(DESTINATION, exist_ok=True)
@@ -87,18 +68,36 @@ def clear_destination() -> None:
         raise
 
 
-def is_included_notebook(filename) -> bool:
-    """Checks if a file is a specified Jupyter Notebook."""
+def is_included_notebook(filename: str) -> bool:
+    """Checks if a file is a specified Jupyter Notebook.
+
+    Args:
+        filename (str): The name of the file to check.
+
+    Returns:
+        bool: True if the file is in INCLUDED_NOTEBOOKS, False otherwise.
+    """
     return filename in INCLUDED_NOTEBOOKS
 
 
-def should_skip_directory(directory) -> bool:
-    """Checks if a directory should be skipped."""
+def should_skip_directory(directory: str) -> bool:
+    """Checks if a directory should be skipped based on EXCLUDED_DIRS.
+
+    Args:
+        directory (str): The directory name to check.
+
+    Returns:
+        bool: True if the directory should be skipped, False otherwise.
+    """
     return any(excluded in directory for excluded in EXCLUDED_DIRS)
 
 
 def copy_notebooks() -> None:
-    """Walks through project directories and copies specified .ipynb files."""
+    """Walks through project directories and copies specified .ipynb files.
+
+    Raises:
+        Exception: If a file copy operation fails.
+    """
     try:
         for root, dirs, files in os.walk(PROJECT_ROOT):
             # Convert root to absolute path for reliable comparison
@@ -137,15 +136,22 @@ def copy_notebooks() -> None:
 
 
 def import_notebooks() -> None:
-    """Executes the clear and copy process for Jupyter Notebooks to be included."""
+    """Executes the clear and copy process for Jupyter Notebooks to be included.
+
+    Clears the destination directory and then copies the specified notebooks.
+    """
     clear_destination()
     copy_notebooks()
     logging.info("All notebooks successfully copied.")
 
 
 def main() -> None:
-    """Sets up working directories and imports notebooks"""
+    """Sets up working directories and imports notebooks.
+
+    This is the main entry point for the custom configuration logic in conf.py.
+    """
     add_all_subdirectories_to_path()
+    run_generator(PROJECT_ROOT, EXCLUDED_DIRS)
     import_notebooks()
 
 
@@ -199,9 +205,7 @@ intersphinx_mapping = {
 }
 
 templates_path = ["_templates"]
-exclude_patterns = [  # Relative to ./source/ directory
-    "UNUSED_GENERATED_RST/*"  # All .rst files generated by generate_rst.py
-]
+exclude_patterns = []
 
 todo_include_todos = True
 
