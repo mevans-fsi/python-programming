@@ -11,14 +11,20 @@ import sys
 from utils.file_ops import get_git_repo_name, get_git_root
 from utils.generate_rst import EXCLUDED_DIRS, run_generator
 
-PROJECT_ROOT = get_git_root()
-PROJECT_NAME = get_git_repo_name()
-DESTINATION = os.path.join(PROJECT_ROOT, "source/reports")
+_PROJECT_ROOT = get_git_root()
+if _PROJECT_ROOT is None:
+    _PROJECT_ROOT = os.getcwd()
+
+PROJECT_ROOT: str = _PROJECT_ROOT
+PROJECT_NAME: str = get_git_repo_name()
+DESTINATION: str = os.path.join(PROJECT_ROOT, "source/reports")
 sys.path.insert(0, PROJECT_ROOT)
 print(f"Root directory: {PROJECT_ROOT}")
 
 
-def add_all_subdirectories_to_path(root_dir=PROJECT_ROOT, excluded_dirs=EXCLUDED_DIRS):
+def add_all_subdirectories_to_path(
+    root_dir: str | None = PROJECT_ROOT, excluded_dirs: list[str] = EXCLUDED_DIRS
+) -> None:
     """Recursively adds all subdirectories within the root directory to sys.path.
 
     This is so that the .rst files and Sphinx can see modules in other directories.
@@ -29,23 +35,26 @@ def add_all_subdirectories_to_path(root_dir=PROJECT_ROOT, excluded_dirs=EXCLUDED
         excluded_dirs (list, optional): A list of directory names to exclude.
             Defaults to EXCLUDED_DIRS.
     """
-    if excluded_dirs is None:
-        excluded_dirs = set()
-    else:
-        excluded_dirs = set(excluded_dirs)
+    if root_dir is None:
+        return
+
+    excluded_dirs_set = set(excluded_dirs)
 
     for root, dirs, _files in os.walk(root_dir):
         # Modify dirs in-place to prevent os.walk from descending into excluded directories
         dirs[:] = [
             d
             for d in dirs
-            if d not in excluded_dirs
-            and os.path.relpath(os.path.join(root, d), root_dir) not in excluded_dirs
+            if d not in excluded_dirs_set
+            and os.path.relpath(os.path.join(root, d), root_dir)
+            not in excluded_dirs_set
         ]
         sys.path.append(root)
 
 
-INCLUDED_NOTEBOOKS = [  # Notebooks to include in the source/reports/ directory
+INCLUDED_NOTEBOOKS: list[
+    str
+] = [  # Notebooks to include in the source/reports/ directory
     # "example_notebook.ipynb",
 ]
 
@@ -205,7 +214,7 @@ intersphinx_mapping = {
 }
 
 templates_path = ["_templates"]
-exclude_patterns = []
+exclude_patterns: list[str] = []
 
 todo_include_todos = True
 

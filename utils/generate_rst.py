@@ -65,7 +65,7 @@ EXCLUDED_DIRS = [
 ]
 
 
-def generate_module_rst(module_path: str, output_dir: str):
+def generate_module_rst(module_path: str, output_dir: str) -> None:
     """Generates a reStructuredText file for a Python module.
 
     Args:
@@ -90,7 +90,9 @@ def generate_module_rst(module_path: str, output_dir: str):
     print(f"Generated: {filename}")
 
 
-def find_modules(root_dir: str, current_dir: str, exclude_dirs: list = None) -> list:
+def find_modules(
+    root_dir: str, current_dir: str, exclude_dirs: list[str] | None = None
+) -> list[str]:
     """Recursively finds Python modules (.py files) within a given root directory.
 
     Args:
@@ -120,13 +122,17 @@ def find_modules(root_dir: str, current_dir: str, exclude_dirs: list = None) -> 
     return modules
 
 
-def run_generator(git_root: str, excluded_directories: list):
+def run_generator(git_root: str | None, excluded_directories: list[str]) -> None:
     """Recursively finds Python modules and generates corresponding .rst files.
 
     Args:
         git_root (str): The root directory of the project.
         excluded_directories (list): A list of directory names to exclude.
     """
+    if git_root is None:
+        print("No git root found, cannot generate documentation.")
+        return
+
     # Find all modules and packages
     modules_to_document = find_modules(git_root, git_root, excluded_directories)
 
