@@ -69,6 +69,11 @@ def get_git_root(path: str = None):
         return None
 
 
+def get_git_repo_name():
+    git_root = get_git_root()
+    return os.path.basename(git_root)
+
+
 class MissingEnvironmentVariable(RuntimeError):
     """Exception raised when a required environment variable is missing."""
 
