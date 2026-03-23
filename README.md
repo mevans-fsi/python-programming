@@ -57,8 +57,8 @@ To install the project in editable mode with development dependencies:
 # Using pip
 pip install -e ".[dev,sphinx]"
 
-# Or using the Makefile
-make dev-install
+# Or using the tasks.py invocation
+python -m invoke --list
 ```
 
 ## Usage

@@ -11,7 +11,7 @@ requires-python = ">=3.12"
 dependencies = ["colorlog", "GitPython", "python-dotenv", "pyzipper"]
 
 [project.optional-dependencies]
-dev = ["bandit[toml]", "pip-audit", "pytest", "pytest-cov", "ruff", "mypy"]
+dev = ["bandit[toml]", "pip-audit", "pytest", "pytest-cov", "ruff", "mypy", "invoke"]
 sphinx = [
     "sphinx",
     "pydata-sphinx-theme",
