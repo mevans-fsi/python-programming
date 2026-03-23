@@ -17,6 +17,7 @@ A modern Python project template with utility functions for file operations, log
 - **File Operations**: Utilities for directory management, environment variable loading, and Git integration.
 - **Modern Plumbing**: Uses `pyproject.toml` for dependency management and project configuration.
 - **CI/CD Ready**: Includes configurations for GitHub Actions (linting, testing, security checks).
+- **Automated Documentation**: Utilizes `Sphinx` and GitHub Actions for generation and publication of documentation
 
 ## Template Setup
 
@@ -42,13 +43,15 @@ To use this project as a template, please follow these steps:
     - If additional dev tools are needed, add them to `[project.optional-dependencies]`.
 6. **Add credentials**:
     - Create a `.env` file in the project root and store credentials in there if not using key vaults like Azure
+7. **Enable GitHub Pages**:
+    - Navigate to *Settings > Pages* and change the `Source` to `GitHub Actions`
 
 ## Installation
 
 To install the project in editable mode with development dependencies:
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,sphinx]"
 ```
 
 ## Usage
@@ -112,5 +115,6 @@ pip-audit
 
 - `utils/`: Core utility modules for file operations and logging.
 - `tests/`: Test suite using `pytest`.
+- `source/`: `Sphinx` documentation source.
 - `.github/workflows/`: CI/CD pipeline definitions for GitHub Actions.
 - `pyproject.toml`: Project metadata, dependency management, and tool configurations.
