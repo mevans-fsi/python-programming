@@ -198,3 +198,4 @@ pip-audit-report.md
 *.zip
 *.parquet
 *.gzip
+*.rst
