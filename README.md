@@ -39,6 +39,8 @@ To use this project as a template, please follow these steps:
 5. **Manage Dependencies**:
     - Add project-specific dependencies to the `dependencies` list in `pyproject.toml`.
     - If additional dev tools are needed, add them to `[project.optional-dependencies]`.
+6. **Add credentials**:
+    - Create a `.env` file in the project root and store credentials in there if not using key vaults like Azure
 
 ## Installation
 
