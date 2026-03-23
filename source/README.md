@@ -108,7 +108,7 @@ We use an automated script to generate `.rst` files for Python modules.
 
     ```bash
     export PYTHONPATH=$PYTHONPATH:.
-    python source/generate_rst.py
+    python utils/generate_rst.py
     ```
 
     This script scans the project and automatically places `.rst` files in the appropriate subdirectories within `source/` (e.g., `source/utils/`, `source/reference/`).
@@ -153,11 +153,11 @@ We use an automated script to generate `.rst` files for Python modules.
 
 ## Iterating and Updating
 
-After making changes to your docstrings, you should re-run the `source/generate_rst.py` script to ensure all modules are captured, then rebuild the documentation:
+After making changes to your docstrings, you should re-run the `utils/generate_rst.py` script to ensure all modules are captured, then rebuild the documentation:
 
 ```bash
 export PYTHONPATH=$PYTHONPATH:.
-python source/generate_rst.py
+python utils/generate_rst.py
 rm -rf ./build
 sphinx-build -M html source build
 ```

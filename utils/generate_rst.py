@@ -11,7 +11,8 @@ These files are intended to be included in a Sphinx documentation build.
 Usage:
     Run this script as a standalone module to generate .rst files:
 
-        $ python generate_rst.py
+        $ export PYTHONPATH=$PYTHONPATH:.
+        $ python utils/generate_rst.py
 
     This will:
         - Search for all `.py` files (excluding `__init__.py`) in the specified source directory.
@@ -32,9 +33,36 @@ Note:
 import os
 from pathlib import Path
 
-from conf import EXCLUDED_DIRS
+from utils.file_ops import get_git_repo_name, get_git_root
 
-from utils.file_ops import get_git_root
+PROJECT_NAME = get_git_repo_name()
+
+# List of subdirectory names to exclude from Sphinx documentation and sys.path
+EXCLUDED_DIRS = [
+    ".git",
+    ".github",
+    ".idea",
+    ".ipynb_checkpoints",
+    ".pytest_cache",
+    ".venv",
+    ".virtual_documents",
+    ".vscode",
+    f"{PROJECT_NAME}.egg-info",
+    "__pycache__",
+    "build",
+    "docs",
+    "environments",
+    "examples",
+    "input",
+    "img",
+    "js",
+    "output",
+    "tests",
+    "third",
+    "source/_static",
+    "source/_templates",
+    "source/reports",
+]
 
 
 def generate_module_rst(module_path: str, output_dir: str):
@@ -80,7 +108,11 @@ def find_modules(root_dir: str, current_dir: str, exclude_dirs: list = None) -> 
 
     for item in os.listdir(current_dir):
         item_path = os.path.join(current_dir, item)
-        if os.path.isdir(item_path) and item not in exclude_dirs:
+        rel_item_path = os.path.relpath(item_path, root_dir)
+
+        if os.path.isdir(item_path):
+            if item in exclude_dirs or rel_item_path in exclude_dirs:
+                continue
             modules.extend(find_modules(root_dir, item_path, exclude_dirs))
         elif item.endswith(".py") and item != "__init__.py":
             relative_path = os.path.relpath(item_path, root_dir)
@@ -101,19 +133,15 @@ if __name__ == "__main__":
         for module_rel_path in sorted(modules_to_document):
             # Determine output directory based on module location
             parts = Path(module_rel_path).parts
-            if parts[0] == "utils":
-                output_subdir = os.path.join(git_root, "source", "utils")
-            elif module_rel_path in [
+            if module_rel_path in [
                 os.path.join("source", "conf"),
-                os.path.join("source", "generate_rst"),
+                os.path.join("utils", "generate_rst"),
             ]:
                 output_subdir = os.path.join(git_root, "source", "reference")
-                # Adjust module path for these since they are in source/
-                # but when Sphinx runs it might have different pathing.
-                # Actually, conf.py adds all subdirs to path.
-                # If they are in source/, they might be imported as 'conf' or 'generate_rst'
-                # but we need to be careful.
+                # Adjust module path for these
                 module_rel_path = os.path.basename(module_rel_path)
+            elif parts[0] == "utils":
+                output_subdir = os.path.join(git_root, "source", "utils")
             else:
                 # Default to UNUSED_GENERATED_RST for others
                 output_subdir = os.path.join(git_root, "source", "UNUSED_GENERATED_RST")
