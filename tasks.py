@@ -6,43 +6,6 @@ from invoke import task
 
 
 @task
-def install(c):
-    """Install production dependencies"""
-    c.run("pip install .")
-
-
-@task
-def dev_install(c):
-    """Install dev dependencies and pre-commit"""
-    c.run('pip install -e ".[dev,sphinx]"')
-    # c.run("pre-commit install")  # TODO: Figure out how to get pre-commit to work
-
-
-@task
-def lint(c):
-    """Run ruff for linting"""
-    c.run("ruff check .")
-
-
-@task
-def format(c):
-    """Run ruff for formatting"""
-    c.run("ruff format .")
-
-
-@task
-def type_check(c):
-    """Run mypy"""
-    c.run("mypy .")
-
-
-@task
-def test(c):
-    """Run tests"""
-    c.run("pytest")
-
-
-@task
 def clean(c):
     """Remove build artifacts, docs, and cache files (Cross-platform)"""
     # 1. Directories to remove entirely
@@ -88,6 +51,13 @@ def clean(c):
 
 
 @task
+def dev_install(c):
+    """Install dev dependencies and pre-commit"""
+    c.run('pip install -e ".[dev,sphinx]"')
+    # c.run("pre-commit install")  # TODO: Figure out how to get pre-commit to work
+
+
+@task
 def docs(c):
     """Generate Sphinx documentation (Cross-platform)"""
     # This mimics 'export PYTHONPATH=$PYTHONPATH:.' but works on Windows/Linux
@@ -99,6 +69,24 @@ def docs(c):
     c.run("sphinx-build -M html source build", env=current_env)
 
 
+@task
+def format(c):
+    """Run ruff for formatting"""
+    c.run("ruff format .")
+
+
+@task
+def install(c):
+    """Install production dependencies"""
+    c.run("pip install .")
+
+
+@task
+def lint(c):
+    """Run ruff for linting"""
+    c.run("ruff check .")
+
+
 @task(help={"all_files": "Run on all files (default: True)"})
 def pre_commit(c, all_files=True):
     """Run pre-commit hooks"""
@@ -106,3 +94,15 @@ def pre_commit(c, all_files=True):
     if all_files:
         cmd += " --all-files"
     c.run(cmd)
+
+
+@task
+def test(c):
+    """Run tests"""
+    c.run("pytest")
+
+
+@task
+def type_check(c):
+    """Run mypy"""
+    c.run("mypy .")
