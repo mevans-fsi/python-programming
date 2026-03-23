@@ -138,6 +138,8 @@ Sphinx documentation is written in **reStructuredText (.rst)** format. Here's ho
 
 `:glob:` allows us to use wildcard characters
 
+*NOTE:* Sphinx is compatible with `markdown` files as well. If you have static documentation that does not depend on code, you may put it into a `.md` file and include it in the appropriate documentation directories.
+
 ## Building the Documentation
 
 1. **Navigate to the project's root directory** in your terminal (`./Data-Shelter/`).

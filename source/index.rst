@@ -1,10 +1,10 @@
-.. Data-Shelter documentation master file, created by
-   sphinx-quickstart on Wed May  7 11:13:54 2025.
+.. python-programming documentation master file, created by
+   sphinx-quickstart on Mon March 23 11:13:54 2026.
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
-Data-Shelter documentation
-==========================
+python-programming documentation
+================================
 
 Add your content using Google syntax for the ``napoleon`` extension. See the
 `Google <https://google.github.io/styleguide/pyguide.html#docstrings>`_ documentation for details.
@@ -13,6 +13,7 @@ Table of Contents
 -----------------
 
 - :ref:`sphinx-guide-section`
+- :ref:`utils-section`
 - :ref:`api-section`
 - :ref:`tutorials-section`
 - :ref:`reference-section`
@@ -30,6 +31,18 @@ Sphinx Guide
    :glob:
 
    Getting Started <README>
+
+
+.. _utils-section:
+
+Utilities
+---------
+
+.. toctree::
+   :maxdepth: 2
+   :glob:
+
+   utils/*
 
 
 .. _api-section:

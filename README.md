@@ -30,10 +30,13 @@ To use this project as a template, please follow these steps:
         - Create a [Codecov](https://codecov.io/) account and link it to your repository.
         - Retrieve your `CODECOV_TOKEN` from the Codecov repository settings.
         - Add the token as a repository secret in GitHub: `Settings > Secrets and variables > Actions > New repository secret`.
-3. **Update `README.md`**:
+3. **Update `Sphinx` documentation**:
+    - Update the `copyright`, `author`, and `release` variables in `source/conf.py`.
+    - Update the project name at the top of `source/index.rst`
+4. **Update `README.md`**:
     - Replace the badges at the top with your own (testing, code quality, etc.).
     - Adjust the project description and usage examples to match your specific application.
-4. **Manage Dependencies**:
+5. **Manage Dependencies**:
     - Add project-specific dependencies to the `dependencies` list in `pyproject.toml`.
     - If additional dev tools are needed, add them to `[project.optional-dependencies]`.
 

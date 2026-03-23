@@ -154,7 +154,7 @@ main()
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = "python-programming"
+project = PROJECT_NAME
 copyright = "2026, Michael Evans"
 author = "Michael Evans"
 release = "0.1.0"
