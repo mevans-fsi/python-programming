@@ -120,10 +120,13 @@ def find_modules(root_dir: str, current_dir: str, exclude_dirs: list = None) -> 
     return modules
 
 
-if __name__ == "__main__":
-    git_root = get_git_root()
-    excluded_directories = EXCLUDED_DIRS
+def run_generator(git_root: str, excluded_directories: list):
+    """Recursively finds Python modules and generates corresponding .rst files.
 
+    Args:
+        git_root (str): The root directory of the project.
+        excluded_directories (list): A list of directory names to exclude.
+    """
     # Find all modules and packages
     modules_to_document = find_modules(git_root, git_root, excluded_directories)
 
@@ -135,6 +138,7 @@ if __name__ == "__main__":
             parts = Path(module_rel_path).parts
             if module_rel_path in [
                 os.path.join("source", "conf"),
+                os.path.join("utils", "generate_rst"),
             ]:
                 output_subdir = os.path.join(git_root, "source", "reference")
                 # Adjust module path for these
@@ -142,9 +146,13 @@ if __name__ == "__main__":
             elif parts[0] == "utils":
                 output_subdir = os.path.join(git_root, "source", "utils")
             else:
-                # Default to UNUSED_GENERATED_RST for others
-                output_subdir = os.path.join(git_root, "source", "UNUSED_GENERATED_RST")
+                # Default to api/ for others
+                output_subdir = os.path.join(git_root, "source", "api")
 
             generate_module_rst(module_rel_path, output_subdir)
 
         print("\nDocumentation generation complete.")
+
+
+if __name__ == "__main__":
+    run_generator(get_git_root(), EXCLUDED_DIRS)

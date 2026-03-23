@@ -102,18 +102,17 @@ Sphinx documentation is written in **reStructuredText (.rst)** format. Here's ho
 
 ### For API documentation (documenting Python code):
 
-We use an automated script to generate `.rst` files for Python modules.
+We use an automated script to generate `.rst` files for Python modules. This script is **automatically executed** during the Sphinx build process.
 
-1. **Run the generation script** from the project root:
+1. **Ensure the project root is in your PYTHONPATH** (if running Sphinx manually):
 
     ```bash
     export PYTHONPATH=$PYTHONPATH:.
-    python utils/generate_rst.py
     ```
 
-    This script scans the project and automatically places `.rst` files in the appropriate subdirectories within `source/` (e.g., `source/utils/`, `source/reference/`).
+    The build process scans the project and automatically places `.rst` files in the appropriate subdirectories within `source/` (e.g., `source/utils/`, `source/reference/`).
 
-2. **Verify the generated files** in the `source/` directory.
+2. **Verify the generated files** in the `source/` directory after the build.
 
 ### For manual documentation:
 
@@ -153,11 +152,10 @@ We use an automated script to generate `.rst` files for Python modules.
 
 ## Iterating and Updating
 
-After making changes to your docstrings, you should re-run the `utils/generate_rst.py` script to ensure all modules are captured, then rebuild the documentation:
+After making changes to your docstrings, you can simply rebuild the documentation. The `utils/generate_rst.py` script will be triggered automatically:
 
 ```bash
 export PYTHONPATH=$PYTHONPATH:.
-python utils/generate_rst.py
 rm -rf ./build
 sphinx-build -M html source build
 ```
