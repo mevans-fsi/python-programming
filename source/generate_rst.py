@@ -16,98 +16,108 @@ Usage:
     This will:
         - Search for all `.py` files (excluding `__init__.py`) in the specified source directory.
         - Skip excluded directories like `tests`, `build`, and `__pycache__`.
-        - Output `.rst` files to the `UNUSED_GENERATED_RST` directory.
+        - Output `.rst` files to the appropriate subdirectories in `source/`.
 
 Functions:
-    - generate_module_rst(module_name, output_dir):
+    - generate_module_rst(module_path, output_dir):
         Generates a .rst file for a single module using the Sphinx automodule directive.
 
-    - find_modules(root_dir, exclude_dirs=None):
+    - find_modules(root_dir, current_dir, exclude_dirs=None):
         Recursively finds Python modules in a directory, excluding specified directories.
 
 Note:
-    The generated .rst files are basic and intended to be edited or moved to the
-    relevant Sphinx documentation folder (`api/` or similar) as needed.
-
-Example output:
-    my_module.rst
-    =============
-
-    .. automodule:: my_module
-       :members:
-       :undoc-members:
-       :show-inheritance:
+    The generated .rst files are intended to be included in the Sphinx build.
 """
 
 import os
+from pathlib import Path
 
 from conf import EXCLUDED_DIRS
 
 from utils.file_ops import get_git_root
 
 
-def generate_module_rst(module_name, output_dir):
-    """Generates a reStructuredText file for a Python module using the standard template.
+def generate_module_rst(module_path: str, output_dir: str):
+    """Generates a reStructuredText file for a Python module.
 
     Args:
-        module_name (str): The name of the Python module (e.g., 'my_module').
+        module_path (str): The relative path to the Python module (e.g., 'utils/file_ops').
         output_dir (str): The directory where the .rst file will be created.
     """
+    os.makedirs(output_dir, exist_ok=True)
+    module_name = os.path.basename(module_path)
+    # The automodule directive needs the importable name.
+    # If it's in a subdirectory like utils/, it should be 'utils.file_ops'
+    import_path = module_path.replace(os.sep, ".")
+
     filename = os.path.join(output_dir, f"{module_name}.rst")
     escape_character_module_name = module_name.replace("_", "\\_")
     with open(filename, "w") as f:
         f.write(f"{escape_character_module_name} Module\n")
         f.write("=" * (len(escape_character_module_name) + 7) + "\n\n")
-        f.write(f".. automodule:: {module_name}\n")
+        f.write(f".. automodule:: {import_path}\n")
         f.write("   :members:\n")
         f.write("   :undoc-members:\n")
         f.write("   :show-inheritance:\n")
     print(f"Generated: {filename}")
 
 
-def find_modules(root_dir, exclude_dirs=None):
-    """Finds Python modules (.py files) and packages (directories with __init__.py)
-    within a given root directory.
+def find_modules(root_dir: str, current_dir: str, exclude_dirs: list = None) -> list:
+    """Recursively finds Python modules (.py files) within a given root directory.
 
     Args:
-        root_dir (str): The root directory to search for modules and packages.
+        root_dir (str): The root directory of the project.
+        current_dir (str): The current directory to search.
         exclude_dirs (list, optional): A list of directory names to exclude.
             Defaults to None.
 
     Returns:
-        list: A list of module and package names (strings).
+        list: A list of module relative paths (e.g., ['utils/file_ops']).
     """
     modules = []
     if exclude_dirs is None:
         exclude_dirs = []
-    for item in os.listdir(root_dir):
-        item_path = os.path.join(root_dir, item)
+
+    for item in os.listdir(current_dir):
+        item_path = os.path.join(current_dir, item)
         if os.path.isdir(item_path) and item not in exclude_dirs:
-            modules.extend(
-                find_modules(item_path, exclude_dirs)
-            )  # Recursively search subdirectories
+            modules.extend(find_modules(root_dir, item_path, exclude_dirs))
         elif item.endswith(".py") and item != "__init__.py":
-            modules.append(item[:-3])  # Found a module (remove .py extension)
+            relative_path = os.path.relpath(item_path, root_dir)
+            modules.append(relative_path[:-3])  # Remove .py
     return modules
 
 
 if __name__ == "__main__":
-    source_code_path = get_git_root()
-    output_directory = "./source/UNUSED_GENERATED_RST"
+    git_root = get_git_root()
     excluded_directories = EXCLUDED_DIRS
 
-    # Ensure the output directory exists
-    os.makedirs(output_directory, exist_ok=True)
-
     # Find all modules and packages
-    modules_to_document = find_modules(source_code_path, excluded_directories)
+    modules_to_document = find_modules(git_root, git_root, excluded_directories)
 
     if not modules_to_document:
-        print(f"No Python modules or packages found in: {source_code_path}")
+        print(f"No Python modules or packages found in: {git_root}")
     else:
-        # Generate .rst files for each module
-        for module in sorted(modules_to_document):  # Sort for consistent order
-            generate_module_rst(module, output_directory)
+        for module_rel_path in sorted(modules_to_document):
+            # Determine output directory based on module location
+            parts = Path(module_rel_path).parts
+            if parts[0] == "utils":
+                output_subdir = os.path.join(git_root, "source", "utils")
+            elif module_rel_path in [
+                os.path.join("source", "conf"),
+                os.path.join("source", "generate_rst"),
+            ]:
+                output_subdir = os.path.join(git_root, "source", "reference")
+                # Adjust module path for these since they are in source/
+                # but when Sphinx runs it might have different pathing.
+                # Actually, conf.py adds all subdirs to path.
+                # If they are in source/, they might be imported as 'conf' or 'generate_rst'
+                # but we need to be careful.
+                module_rel_path = os.path.basename(module_rel_path)
+            else:
+                # Default to UNUSED_GENERATED_RST for others
+                output_subdir = os.path.join(git_root, "source", "UNUSED_GENERATED_RST")
 
-        print(f"\nGenerated .rst files in: {output_directory}")
-        print("Remember to move only relevant .rst files to other subdirectories.")
+            generate_module_rst(module_rel_path, output_subdir)
+
+        print("\nDocumentation generation complete.")

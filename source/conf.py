@@ -45,16 +45,16 @@ EXCLUDED_DIRS = [
 ]
 
 
-# Append all subdirectories within the root directory to sys.path
-# This is so that the .rst files and Sphinx can see modules in other directories
 def add_all_subdirectories_to_path(root_dir=PROJECT_ROOT, excluded_dirs=EXCLUDED_DIRS):
-    """
-    Recursively adds all subdirectories within the root directory to sys.path.
+    """Recursively adds all subdirectories within the root directory to sys.path.
+
+    This is so that the .rst files and Sphinx can see modules in other directories.
 
     Args:
-        root_dir (str): The root directory to start searching from.
+        root_dir (str): The root directory to start searching from. Defaults to
+            PROJECT_ROOT.
         excluded_dirs (list, optional): A list of directory names to exclude.
-                                        Defaults to None.
+            Defaults to EXCLUDED_DIRS.
     """
     if excluded_dirs is None:
         excluded_dirs = set()
@@ -75,9 +75,12 @@ INCLUDED_NOTEBOOKS = [  # Notebooks to include in the source/reports/ directory
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
 
-# --- Functions ---
 def clear_destination() -> None:
-    """Removes old copies from the destination folder."""
+    """Removes old copies from the destination folder.
+
+    Raises:
+        Exception: If the destination folder cannot be cleared.
+    """
     try:
         shutil.rmtree(DESTINATION, ignore_errors=True)
         os.makedirs(DESTINATION, exist_ok=True)
@@ -87,18 +90,36 @@ def clear_destination() -> None:
         raise
 
 
-def is_included_notebook(filename) -> bool:
-    """Checks if a file is a specified Jupyter Notebook."""
+def is_included_notebook(filename: str) -> bool:
+    """Checks if a file is a specified Jupyter Notebook.
+
+    Args:
+        filename (str): The name of the file to check.
+
+    Returns:
+        bool: True if the file is in INCLUDED_NOTEBOOKS, False otherwise.
+    """
     return filename in INCLUDED_NOTEBOOKS
 
 
-def should_skip_directory(directory) -> bool:
-    """Checks if a directory should be skipped."""
+def should_skip_directory(directory: str) -> bool:
+    """Checks if a directory should be skipped based on EXCLUDED_DIRS.
+
+    Args:
+        directory (str): The directory name to check.
+
+    Returns:
+        bool: True if the directory should be skipped, False otherwise.
+    """
     return any(excluded in directory for excluded in EXCLUDED_DIRS)
 
 
 def copy_notebooks() -> None:
-    """Walks through project directories and copies specified .ipynb files."""
+    """Walks through project directories and copies specified .ipynb files.
+
+    Raises:
+        Exception: If a file copy operation fails.
+    """
     try:
         for root, dirs, files in os.walk(PROJECT_ROOT):
             # Convert root to absolute path for reliable comparison
@@ -137,14 +158,20 @@ def copy_notebooks() -> None:
 
 
 def import_notebooks() -> None:
-    """Executes the clear and copy process for Jupyter Notebooks to be included."""
+    """Executes the clear and copy process for Jupyter Notebooks to be included.
+
+    Clears the destination directory and then copies the specified notebooks.
+    """
     clear_destination()
     copy_notebooks()
     logging.info("All notebooks successfully copied.")
 
 
 def main() -> None:
-    """Sets up working directories and imports notebooks"""
+    """Sets up working directories and imports notebooks.
+
+    This is the main entry point for the custom configuration logic in conf.py.
+    """
     add_all_subdirectories_to_path()
     import_notebooks()
 
