@@ -25,7 +25,7 @@ ALLOWED_EXTENSIONS = {
 }
 
 
-def clear_jupyter_outputs(file_path: str):
+def clear_jupyter_outputs(file_path: str) -> None:
     """Parses a Jupyter Notebook as JSON and clears cell outputs/execution counts.
 
     Args:
@@ -101,7 +101,7 @@ def should_delete_dir(name: str, path: str) -> bool:
     return False
 
 
-def clean_directory(target_dir: str):
+def clean_directory(target_dir: str) -> None:
     """Walks the directory to clean files, remove folders, and clear notebooks.
 
     Args:

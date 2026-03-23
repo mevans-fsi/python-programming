@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 _ENV_LOADED = False
 
 
-def create_directories(directories: List[str] = None) -> None:
+def create_directories(directories: List[str] | None = None) -> None:
     """Creates multiple directories if they don't exist.
 
     Creates input and output directories by default.
@@ -41,12 +41,12 @@ def create_directories(directories: List[str] = None) -> None:
     if directories is None:
         directories = ["input", "output"]
 
-    for directory in directories:
-        directory = Path(directory)
-        directory.mkdir(parents=True, exist_ok=True)
+    for directory_str in directories:
+        directory_path = Path(directory_str)
+        directory_path.mkdir(parents=True, exist_ok=True)
 
 
-def get_git_root(path: str = None) -> str:
+def get_git_root(path: str | None = None) -> str | None:
     """Returns the root directory of the Git repository containing the path.
 
     Args:
@@ -62,20 +62,22 @@ def get_git_root(path: str = None) -> str:
     try:
         # search_parent_directories finds the .git folder by walking up the tree
         git_repo = Repo(path, search_parent_directories=True)
-        git_root = git_repo.git.rev_parse("--show-toplevel")
+        git_root: str = git_repo.git.rev_parse("--show-toplevel")
         return git_root
     except (InvalidGitRepositoryError, NoSuchPathError):
         # These are the expected "failures" if the path isn't in a repo
         return None
 
 
-def get_git_repo_name() -> str:
+def get_git_repo_name(path: str | None = None) -> str:
     """Returns the name of the current Git repository.
 
     Returns:
-        str: The name of the Git repository (the directory name).
+        str: The name of the Git repository, or None if not in a repository.
     """
-    git_root = get_git_root()
+    git_root = get_git_root(path)
+    if git_root is None:
+        return None
     return os.path.basename(git_root)
 
 
@@ -95,7 +97,13 @@ def load_env_once() -> None:
     if _ENV_LOADED:
         return
 
-    env_path = Path(get_git_root()).resolve() / ".env"
+    git_root = get_git_root()
+    if git_root is None:
+        logger.warning("Could not find git root. Skipping .env load.")
+        _ENV_LOADED = True
+        return
+
+    env_path = Path(git_root).resolve() / ".env"
 
     if env_path.exists():
         load_dotenv(dotenv_path=env_path, override=False)
@@ -110,7 +118,7 @@ def get_env_variable(
     name: str,
     *,
     required: bool = True,
-    default=None,
+    default: str | None = None,
     redact: bool = True,
 ) -> str:
     """Fetches an environment variable with strong diagnostics.
@@ -145,7 +153,7 @@ def get_env_variable(
                 name,
             )
             raise MissingEnvironmentVariable(name)
-        return default
+        return default if default is not None else ""
 
     if not redact:
         logger.debug("Loaded env var %s = %s", name, value)

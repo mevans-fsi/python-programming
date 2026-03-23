@@ -39,7 +39,7 @@ jobs:
         pip install -e ".[dev]" pytest-cov bandit[toml] pip-audit
 
     - name: 🛡️ Security Audit (pip-audit)
-      continue-on-error: true 
+      continue-on-error: true
       run: pip-audit --format markdown --output pip-audit-report.md
 
     - name: 🔍 Security Scan (Bandit)
@@ -47,10 +47,14 @@ jobs:
       run: bandit -c pyproject.toml -r . -ll -i -f xml -o bandit-results.xml
 
     - name: 🎨 Lint & Format (Ruff)
-      continue-on-error: true 
+      continue-on-error: true
       run: |
         ruff check . --output-format=github
         ruff format --check .
+
+    - name: 🧩 Type Check (Mypy)
+      continue-on-error: true
+      run: mypy .
 
     - name: 🧪 Run Tests & Coverage (Pytest)
       env:

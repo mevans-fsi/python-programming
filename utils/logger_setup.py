@@ -10,7 +10,9 @@ from logging.handlers import RotatingFileHandler
 from colorlog import ColoredFormatter
 
 
-def setup_universal_logging(default_level: int = logging.INFO, log_file: str = "app.log"):
+def setup_universal_logging(
+    default_level: int = logging.INFO, log_file: str = "app.log"
+) -> None:
     """Sets up a global logging configuration for the entire project.
 
     Includes colorized console output and plain text file output.

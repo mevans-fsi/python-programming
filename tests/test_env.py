@@ -11,6 +11,7 @@ import pytest
 from utils.file_ops import (
     create_directories,
     get_env_variable,
+    get_git_repo_name,
     get_git_root,
     zip_files_with_password,
 )
@@ -72,6 +73,18 @@ def test_get_git_root():
     non_existent_path = "/path/to/non/existent/directory"
     git_root = get_git_root(non_existent_path)
     assert git_root is None
+
+
+def test_get_git_repo_name():
+    """Tests that the correct Git repository name is returned."""
+    # Current directory is in a Git repository
+    git_repo_name = get_git_repo_name()
+    assert git_repo_name is not None
+
+    # Test with a non-existent path
+    non_existent_path = "/path/to/non/existent/directory"
+    git_repo_name = get_git_repo_name(non_existent_path)
+    assert git_repo_name is None
 
 
 def test_zip_files_with_password():
